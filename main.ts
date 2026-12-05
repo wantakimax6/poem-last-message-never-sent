@@ -233,9 +233,22 @@ function writeEntry(text: string, outDir: string): string {
   return outPath;
 }
 
+// After a successful run, report the gate result on stderr so a human
+// (or a log) can see exactly what was verified without opening the
+// file: character and byte counts against the 1–1000 gate, line and
+// stanza counts, and the checks that passed.
+function reportVerification(text: string, outPath: string): void {
+  const lines = text.split("\n").length;
+  const stanzas = text.split("\n\n").length;
+  console.error(
+    `verified ${outPath}: ${[...text].length} chars, ${Buffer.byteLength(text, "utf8")} bytes, ${lines} lines, ${stanzas} stanzas — length, not-blank, plain-text, control-chars, byte-size checks passed`,
+  );
+}
+
 function main(): void {
   const chars = validateEntry(poem);
   const outPath = writeEntry(poem, resolveOutputDir());
+  reportVerification(poem, outPath);
   console.log(`wrote ${chars}-character poem to ${outPath}`);
 }
 
